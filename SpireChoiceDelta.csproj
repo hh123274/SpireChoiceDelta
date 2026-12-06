@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SpireChoiceDelta</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">C:\software\Steam\steamapps\common\Slay the Spire 2</GameDir>
+    <GameRefs>$(GameDir)\data_sts2_windows_x86_64</GameRefs>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <Reference Include="sts2"><HintPath>$(GameRefs)\sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(GameRefs)\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameRefs)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SpireAdvisor"><HintPath>$(GameDir)\mods\SpireAdvisor\SpireAdvisor.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

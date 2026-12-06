@@ -1,0 +1,646 @@
+SpireChoiceDelta 0.2.24 validation - 2026-12-06
+
+Win-rate display:
+Shift+F3 renames the normalized comparison baseline to Current Win Rate while retaining
+Current AI Win Rate. Both headline values have separate 30 px bold labels and use the
+exact 50% threshold (below red, above green, equal neutral). Projection/inference stays
+unchanged. Shared Shift+F3/F11/BaseLib settings select delta or absolute post-choice pwin
+and optional calculation-method suffixes. Absolute mode reads bounded pwin, including
+additive transforms whose raw delta may exceed probability boundaries. Sampled, mean,
+best-target, direct, additive and incomplete outcomes retain their distinct markers.
+Legacy random-potion previews now expose their existing mean/max aggregation metadata.
+
+Settings persist in the existing addon JSON with unknown keys, count and hotkeys retained.
+Display revision is independent of inference and hotkey revisions. Visible details reuse
+the last result on a mode change; hidden panels defer rebuilding until opened. All three
+settings surfaces synchronize via node-owned subscriptions. Native reset restores the
+display defaults only for this addon's config. No original advisor files are modified.
+
+Validation:
+- Release build: zero warnings and zero errors.
+- 117 configuration/display checks: migration, persistence, invalid input, file edits,
+  failure reporting, no model refresh, positive/negative deltas versus absolute colors,
+  exact 50% boundary, bounded additive pwin, unknown values and calculation provenance.
+- 35 hotkey runtime checks and 25 installed-BaseLib bridge checks passed.
+- Display-cache tests passed (10 scenarios, 41 assertions); policy/value comparison and
+  additive ordering regressions passed.
+- 48 Python tests passed: random potions (20), rest previews (13), sampling/transform (15).
+  The random-potion regressions also assert the exposed mean aggregation metadata.
+- All 20 ZIP entries match the final source/staged package; no user config is packaged.
+No live game rendering check was performed; the new UI DLL loads on the next game start.
+
+Previous version 0.2.20 validation - 2026-12-06
+
+Collapsed card rewards:
+RewardPreviews no longer inserts a synthetic Skip action into its detached card-only preview.
+The Python parent-reward path additionally selects only acting-seat PickOfferCard/table-1 actions,
+excluding both direct skips and real-protocol option alternatives. It returns no score when no
+card pick is present, and reports incomplete real card projections through existing partial logic.
+Negative best-card values are not replaced by the unchanged/skip baseline. Opened CardReward
+actions keep their normal independent projections. Generated future reward distributions are unchanged.
+Validation: four targeted card-reward-entry tests and all 16 existing followup tests passed.
+They cover all-negative cards versus a zero-gain skip, real option-form Skip/MaxHp alternatives,
+unchanged opened skip behavior, no-card rejection, unknown-card partial results and source immutability.
+Release build passed with zero warnings/errors. All 20 unique package entries match final source and
+staged artifacts; Python syntax and manifest/engine version 0.2.20 pass. This is a candidate-selection
+change; model inference is unchanged and the six-model suite was not repeated. No live UI check claimed.
+Installed and verified 20 files; previous addon backed up to backups/SpireChoiceDelta-20261206-022838-169.
+SpireAdvisor and SpireAdvisorCoop DLL hashes remain unchanged.
+
+Previous version 0.2.19 validation - 2026-12-06
+
+Potion inventory optimization:
+The user's new rule replaces full-bar zero gain and greedy single-bottle replacement. Evaluate
+the acting player's cleared inventory as an intermediate state, then jointly select exactly
+min(slot capacity, available physical bottles) from retained old and newly offered bottles.
+Existing bottles remain available without acquisition hooks and retain their original slots and
+attributes. Random batches maximize the resulting inventory separately for every outcome before
+probability averaging. Prices/effects before the first grant enter cost_delta; effects after it
+remain in the second-stage gain_delta. This is a decomposition of the complete option, not a claim
+that post-grant curses or costs are a pure potion benefit. The three deltas telescope to the final
+baseline difference; no live inventory is changed.
+
+Wuppy in Trouble:
+choice.log at 02:03:45 reported 1/3 numeric rows: Help Immediately and Be Cautious could not uniquely
+match their concrete item. The game exposes text-only tips, and each choice initializes a Wuppy
+with a different MaxHp. Per-option detached previews preserve that initialization and its CurrentHp,
+counter and Normal status, while including Injury or HP loss. Ignore uses uniform random potions.
+
+Validation:
+- All 250 Python regression tests passed, including eight portfolio cases and six Wuppy cases.
+  Coverage includes synergy that defeats greedy replacement, retained original inventory, exact
+  capacity, duplicate bottles and A/B/A order, slot gaps, variables/extension table 20, Sozu,
+  cancellation, partial results and the three-term delta identity.
+- The independent portfolio_independent_check.py passed order, slot, nonlinear combination,
+  chained gifts/costs, original first-stage reference and source-immutability checks.
+- Actual game-class tests passed: detached Wuppy clones with 60/30 and custom 74/41 HP preserve
+  MaxHp, CurrentHp, DisplayAmount, DynamicVars and Normal status without changing the canonical
+  model. No Obtain/AfterObtained or RNG methods are invoked.
+- Release build passed with zero warnings/errors. All 20 unique package entries match final source
+  and staged artifacts, with Python syntax and manifest/engine 0.2.19 verified.
+- All six installed character models passed: 122 successful smoke records include six Wuppy
+  three-option checks and six independent potion-inventory comparisons. The independent physical
+  bottle enumeration matches weighted production results for partially filled/full inventories,
+  one/two new bottles and with/without-replacement generation. Full-bar mailbox optimization,
+  three-term delta identities, source/metadata immutability and original AI history checks pass.
+No post-restart live interface or FPS verification is claimed.
+Installed and verified all 20 files. Previous addon backed up to
+backups/SpireChoiceDelta-20261206-022242-723. Original SpireAdvisor and SpireAdvisorCoop DLL hashes
+remain 37D579BB9D6249D38F1153521BD77714A45D5922D36ED42A6A351D289F5F0758 and
+8F23CFB46598F1D4AA2389034B9288894635D233D8AF9155E69065F53D6B0188 respectively.
+
+Previous version 0.2.18 validation - 2026-12-06
+
+Random potion probability audit:
+The installed sts2 0.114.0 PotionFactory rolls Rare at <= 0.10, Uncommon at <= 0.35,
+and Common otherwise, then chooses uniformly within that rarity. GetPotionOptions concatenates
+the player's unlocked character pool and unlocked shared pool. A batch removes each selected model;
+there is no empty-rarity fallback. Never read, advance or simulate the live game's RNG.
+Cauldron, TinyMailbox and LostCoffer create independent PotionRewards; each generated potion uses
+a fresh one-item draw with no exclusions. These offers can repeat and may be selected or skipped.
+PhialHolster and AlchemicalCoffer instead generate batches without replacement and procure directly;
+AlchemicalCoffer fills its newly added slots. EndlessConveyor's SuspiciousCondiment, TheLegendsWereTrue's
+SlowlyFindAnExit, Wellspring's Bottle and WuppyInTrouble's Ignore select uniformly from the whole unlocked
+pool and wrap that potion in a reward, bypassing rarity weighting. PotionCourier's Ransack uses only
+the Uncommon pool. The all-unlocked base-game export has 48 candidates per role, 16 of each rarity;
+per-potion factory probabilities are 0.040625/0.015625/0.00625 and the uniform-event probability is 1/48.
+This static export is not the live run: runtime uses the current player's unlocked pool.
+Export: tests/data/potion-distribution-v0.2.18.json (read-only isolated process, no RNG invoked).
+Evidence: .tools/inspect/potion-weighted-v0218.txt, potion-sources-v0218.txt,
+potion-reward-weighted-v0218.txt and the read-only audit's related dumps.
+
+Implementation:
+PotionPreviews reads real unlocked options, encodes detached templates and records read-only per-item
+procurement permission. A denied potion remains in the probability pool. Rest uses the actual HEAL
+OptionId, including TinyMailbox, and DIG shares this lightweight catalog path. Potion-specific relic
+dependencies request only the needed potion pool. No calls to live RNG, Populate or Procure are made.
+The Python outcome tree adds actual hypothetical potion states and evaluates their model win rates;
+the fixed +1/+1.5 percentage-point adjustment and fields were removed. Independent reward offers
+allow duplicate draws and maximize legal retained subsets including skip. Direct batches draw without
+replacement; AlchemicalCoffer's new-slot indices are preserved. Empty rarity mass is not redistributed.
+The requested full-bar zero-gain convention remains; already revealed potion replacement is unchanged.
+Single draws enumerate all candidates. Large joint spaces use the existing 16-sample deterministic
+probability sampler with explicit internal sampled/partial flags, cancellation and payload caching.
+Legacy DIG preserves completed probability if one random-potion branch fails or times out.
+
+Validation:
+- 234 Python regression tests passed, followed by two added cases for DIG partial failure and all
+  seven audited supported event sources; all 20 targeted random-potion tests passed (236 total cases).
+- Actual-game IL threshold, detached permission/false-mass, real HEAL/DIG/SMITH routing and preview
+  dependency/batch tests passed. Final Release build has zero warnings or errors.
+- All 19 unique package entries match staged/source artifacts; Python syntax and 0.2.18 versions pass.
+- The six all-unlocked probability exports each have 48 unique entries and sum to 1 under both
+  standard-factory and uniform-event distributions.
+- All six installed models passed the smoke suite: independent rarity-weighted single-potion sums,
+  uniform event expectation, two independent optional mailbox rewards with one free slot,
+  exact overflow marginalization and full-bar zero gain, plus existing regressions and unchanged
+  original frames/history. Test pools are constructed public observations, not live-game accuracy.
+No post-restart live UI or FPS validation is claimed.
+Final smoke log: 116 successful records, six complete model summaries and six independent potion
+weighting checks. Installed 0.2.18 with all 19 files verified; previous addon preserved in
+backups/SpireChoiceDelta-20261206-020433-631. Original SpireAdvisor and SpireAdvisorCoop DLL hashes
+are unchanged from 0.2.17 validation below. Running game requires restart to load the new DLL.
+
+Previous version 0.2.17 validation - 2026-12-06
+
+Preparation and scheduling:
+Known relic dependencies select required public cards/potions/targets. Random transformations use
+the union of the game's actual public transformation options. Events, unknown pickup callbacks and
+random relic chains retain full coverage. Existing upgrade/removal metadata is reused within a capture.
+The heavy FollowupPreviews work now runs through lazy main-thread steps, at most six catalog items per
+unit, a 2 ms soft frame budget and at most three units per tick. Individual game encoder calls are
+not preemptible. Temporary card creation/removal is closed before yielding. Captured context lists
+are detached from scanner-owned storage, preparation is debounced for 180 ms, and a subsequent scan
+must reconfirm the original hash before submission. JSON/Base64 transport packing runs off-thread.
+
+Cancellation and reuse:
+One C# input/cancellation pump and one stdout reader feed Python's reader/latest-job mailbox and
+single inference executor. A newer job cancels the old generation cooperatively at loop and model
+call boundaries; it does not interrupt an already-running shared-server inference. Only current
+serial/capture/model results reach the display. Completed equivalent card rows are reused within
+one assess call using full card/linked-preview/variable/selection/extension attributes. Partial and
+index-seeded random trees do not share row results; exact payload bytes still deduplicate inference.
+No cross-history inference cache or model-server changes were made. Capacity-constrained multiset
+enumeration preserves valid branch order/probability and handles selecting all cards directly.
+
+UI updates:
+Selection targets are collected once and reused while their screen/decision identity stays stable.
+Text sizing, styles and borders only update on changes. Hidden detail panels retain the latest result
+without rebuilding Godot controls; opening the panel renders it. Existing fixed label anchors remain.
+
+Validation:
+- 227 Python regression tests, including 19 new performance/cancellation cases, passed.
+- Actual game-type snapshot tests: 23 assertions passed; event/card-selection lists stay detached.
+- UI geometry: 1201 assertions passed; 100000 TransformBounds calls allocate zero temporary bytes.
+- Worker transport: three consecutive runs of 21 assertions passed, including supersession,
+  cancellation, delayed old results, coalescing, factory failures and process reuse.
+- Preview dependency/batch tests and existing actual-game public preview checks passed.
+- Lightweight fake-model probe: 32 identical card actions require 1 instead of 32 projections,
+  median 34.224 ms to 2.856 ms, with all scores unchanged. Model calls remain 2 in both versions
+  because complete-payload deduplication already existed. Eight-card full selection visits 1 valid
+  combination instead of testing 6435 candidates (0.030 ms vs 9.752 ms on the probe).
+- Six actual character models passed the complete smoke suite, including original-frame/history
+  preservation, parser hashes and the best-upgrade/individual-maximum identity.
+  The final log contains 116 successful result records across DEFECT, FOOL, IRONCLAD, NECROBINDER,
+  REGENT and SILENT. The 19 performance/cancellation tests passed again after final integration.
+- Final Release build passed with zero warnings/errors. All 19 unique package entries match staged
+  and production source/artifact bytes; Python syntax and manifest/engine version 0.2.17 verified.
+These are offline checks, not measured in-game FPS. No live verification after a game restart is claimed.
+Installed 0.2.17 and verified all 19 production files. Previous addon backed up to
+backups/SpireChoiceDelta-20261206-014315-484. Original SpireAdvisor and SpireAdvisorCoop DLL SHA256
+hashes remain 37D579BB9D6249D38F1153521BD77714A45D5922D36ED42A6A351D289F5F0758 and
+8F23CFB46598F1D4AA2389034B9288894635D233D8AF9155E69065F53D6B0188 respectively.
+
+Previous version 0.2.16 validation - 2026-12-06
+
+Pending messages and background shop refresh:
+PreviewDisplayState distinguishes pending work from completed unsupported results. It retains numeric
+shop rows by frozen action identity, remaps current indices, and replaces the whole result on completion.
+New items show the pending label; failures keep prior known values without inventing missing values.
+Scope includes game/floor and inventory identity. Action keys include verb/seat/target/aux/flags, entry
+identity and the actual offered model; PotionSlot additionally includes the bottle instance. Shop entry
+ordinals are ignored so removing a different item cannot attach a number to the wrong item.
+Capture freezes Decision.Actions and ShopContext. Display is allowed before the new original-AI reply,
+but work still waits for that reply; completion requires serial, requested CaptureId and key to match.
+The exact purchase Busy case can keep the same live shop display, guarded by run/room/inventory identity,
+open inventory, and no overlay/modal/map/pause/room change. This path cannot submit or consume results.
+Item identity, live UI Entry binding, stock and affordability are checked every frame to reject sold or
+restocked goods. Nonshop screens use their own pending/results state, not retained shop rows.
+Validation: Release build passed with 0 warnings/errors. The display-state suite passes 10 scenarios/
+41 assertions covering pending/retained values, reordering/removal/new items, scope changes, retries,
+unsupported/hidden rows, immutable captured keys and detached JSON. All 17 unique package entries
+match staged production files. Scoring code is byte-identical to 0.2.15 except ENGINE_VERSION;
+no model suites were rerun for this display-state change. Source review confirms serial/capture/key
+guards, purchase Busy early return, per-frame item validation and unchanged fixed label positions.
+No live verification after restarting the game is claimed.
+
+Previous version 0.2.15 validation - 2026-12-06
+
+Shop label anchor above prices:
+Resolve binds each shop target to its actual NMerchantSlot ancestor. Update centres the badge on
+the hitbox and places its bottom 4 px above the Cost control (coin plus price) and outlined %CostLabel.
+Price outlines are expanded in label-local units before canvas transformation. Actual shop scenes use
+outline_size 15, so the unexpanded Control rectangle alone would not guarantee price clearance.
+Missing/hidden cost controls anchor inside the item's bottom edge. No obstacles, collision
+search, clamping or automatic side switching are introduced. Non-item shop buttons, smith targets,
+held potions, font and scoring retain 0.2.14 behaviour.
+Validation: Release build passed with 0 warnings/errors; all 17 unique package entries match staged
+files. All engine files match 0.2.14 byte-for-byte except the engine version string. Source review
+confirms fixed anchors, no active avoidance and unchanged font. No new model tests were needed for
+this UI-only adjustment. This layout has not been visually verified in a restarted game.
+
+Previous version 0.2.14 validation - 2026-12-06
+
+Fixed highlight alignment, automatic avoidance removed:
+ChoiceHighlights no longer calls BadgeLayout or collects shop prices, advisor panels, protected
+rectangles or occupied badge rectangles. Shop items and smith card targets use the original 0.2.0
+default anchor: hitbox centre X and bottom + 14 px. Other compact targets use the same anchor;
+wide rows use a fixed right-hand anchor. Held potions use the actual HUD-strip baseline and fixed
+rows by slot parity and action. No collision fallback, per-frame side switching or collision-based
+hiding remains. ScreenRect still follows actual target transforms, without double-applying scale.
+Font 16, compact percentage text, visibility rules and model calculations are unchanged.
+
+Validation: C# Release build passed with 0 warnings/errors. All 17 unique package entries match
+the staged files. Source inspection confirms the runtime has no BadgeLayout calls, protected/occupied
+rectangles or clamp fallback. Engine files are byte-identical to 0.2.13 except the engine version string;
+model suites were not rerun for this UI-only change. This layout has not been verified in a restarted game.
+
+Previous version 0.2.13 validation - 2026-12-06
+
+Missing event item previews:
+Logs showed Waterfall BE_NICE and RoomFullOfCheese SEARCH failing unique item matching. Actual game IL
+and installed localization confirm DingyDagger uses title.dingy/fine/pristine without a plain title,
+and CHOSEN_CHEESE has a leading The. Name matching now normalizes articles on both sides, supports the
+dynamic-title aliases and keeps strict option-owned entity matching. Known event string placeholders
+are bound to their checked card/relic categories; potion plurals are normalized only for multi-potion
+quantities. Unknown/ambiguous/foreign-option references remain unsupported. Public card/relic encoding
+was already present; no synthetic replacement of the real offered card is necessary.
+
+DollRoom's revealed choices use a localized title as TextKey. Exact event/page plus unique offered
+relic REFS and membership in the public dolls pool select its full relic recipe. Prior HP payment is
+not repeated. Bath DRINK_WATERS loses HP, adds the printed Guilty count, then applies the revealed
+relic's full pickup recipe; card grants, enchantment and map branches are included where supported.
+
+PotionCourier creates separate optional PotionRewards, not automatic inventory grants. A dedicated
+adapter compares 0..N pickups using the known FoulPotion, allows skipping and reuses discard-then-gain
+ranking for full slots. PublicPreviews reads actual FoulPotions and Hook.ShouldProcurePotion on a detached
+clone. Missing/mismatched permission metadata cannot fall through to forced acquisition. This adds no
+random potion bonus, invokes no game reward generation and does not consume game RNG.
+
+Final validation: 208 Python regression tests passed, including the actual bath's nine possible relic
+pickups, 6 revealed-doll tests and 9 potion-reward tests. C# build: 0 warnings/errors. Actual game-type
+tests passed public courier identity/count/permission, detached clones, unknown/ambiguous rejection
+and existing enchantment checks. All six local role models passed fixed-event, doll and courier cases
+plus prior regressions, with protocol hashes and original observations/model history unchanged.
+Log: tests/smoke-v0.2.13.log. The 17 unique package entries match staged production files, including
+the new potion_rewards.py. UI text/font/layout and original AI files are unchanged by these repairs.
+Current live log still reported 0.2.11; the new event screens have not been verified after restart.
+Offline checks do not establish real-play prediction accuracy.
+
+Previous version 0.2.12 validation - 2026-12-06
+
+Display-only update: main highlight labels now use the compact signed percentage format, at most one
+decimal place without trailing zero. Mean/sample/partial and potion-action prefixes are removed from
+these badges; missing values show a dash, not a fabricated zero. Calculation logic, metadata, details,
+font, colors and geometry are unchanged. Validation is limited to build/package/source inspection;
+the existing model and geometry suites were not rerun for this text-only change.
+
+Previous version 0.2.11 validation - 2026-12-05
+
+Approved shop and potion layout:
+Price labels use the stable item centre and bottom of visible price text/coin, preserving font 16.
+PlaceBelow only tightens the gap or moves down; no sideways/above-item fallback. Actual SpireAdvisor badge
+and HUD bounds are read without changing their nodes. Fixed shop columns have a bounded downward fallback;
+held potion columns can reach below a tall user-positioned advisor panel. Both potion actions retain their
+labels with explicit drink/discard prefixes, rather than duplicate-target suppression erasing both.
+The existing obtainable-potion condition for discard labels is unchanged.
+Local game scenes show NCard Highlight is a 759x951 transparent SDF around a 300x422 Frame. Geometry now uses
+NCard %Frame, NPotion %Image and NRelic %Icon, not blank containers/glow. NTopBar fills the viewport: only
+its LeftAlignedStuff/RightAlignedStuff strips are protected. RelicInventory uses individual holders.
+184 geometry assertions passed, including screenshot columns, fixed font at multiple scales, price/probability
+clearance, narrow potion cells, drink+discard and a tall advisor panel. Extremely crowded layouts may omit
+a badge while retaining its frame/details. No live verification of the new UI is claimed: read-only computer
+use found the game in active combat with the prior DLL; no run actions or restart performed.
+
+Enchantment projection:
+Actual game types validate 12 event keys with text-only hover tips, model precedence and unknown-key rejection.
+The source encoder clones and applies real enchantment state. Full-card replacement preserves upgrade, cost,
+variables, enchantment id/amount and physical-card multiplicity, without acquisition hooks. Parent choices
+use the best valid target; random targets use physical-card weights. Empty enchant targets retain event costs.
+BeautifulBracelet uses its actual Swift amount. Unrevealed CardReward paths with active Glitter, WingCharm or
+unused SilkenTress cannot silently use unenriched templates; revealed offers continue to use real card state.
+Existing FresnelLens acquisition restrictions remain explicit. These guards do not claim complete support for
+unrevealed reward-generation enchantment effects.
+180 Python tests passed, including 9 new enchantment tests. The final C# build had 0 warnings/errors;
+actual-type enchantment/cloning tests and policy/preview row mapping passed. All six installed character
+models passed the new full-card enchantment checks and existing regression suite (98 report rows), with
+parent pwin equal to the individual maximum and original observations/AI history unchanged. The initial
+sandbox run stopped at the localhost socket check (WinError 10013); the permitted loopback rerun passed
+the full process/protocol checks. Log: tests/smoke-v0.2.11.log. Offline tests verify implementation, not
+real-play prediction accuracy. Package has 16 unique entries, each matching the staged production file.
+
+Previous version 0.2.10 validation - 2026-12-05
+
+Shop display and discard visibility:
+Shop badges protect transformed item artwork, hitboxes, actual cost text/coin containers and sale art,
+including unavailable items. The same NMerchantInventory type covers the fake merchant. Frame padding
+is 2 pixels in shops. No-safe-space shop badges hide while frame/details remain; other screens retain
+the previous viewport-clamped fallback. UI remains mouse-transparent. 54 pure geometry assertions pass
+across scales, price sizes, hover expansions, unavailable neighbours, badge collisions and crowded views.
+Read-only computer-use window inventory found no game window; no live scene/layout verification claimed.
+Discard deltas only show for obtainable top-level potion rewards or affordable stocked shop potions,
+including full inventory. ShouldProcurePotion remains authoritative. Held bottles, event payment tips,
+future random gifts and other screens do not count. Hidden placeholders keep original action indices;
+highlights, detail rows, highest-score handling and missing-result logging respect hidden state.
+
+New effect coverage:
+Amalgamator initial choices and later removal popup include removing two eligible Basic Strike/Defend
+cards and gaining UltimateStrike/UltimateDefend with supported acquisition hooks. An initial target
+compares the best remaining valid target; confirmation includes the complete effect. Exact room/prompt/
+count/tag metadata avoids guessing based on null SourceModel. Missing metadata prevents remove-only fallback.
+Architect synthetic ending dialogue is structurally identified and uses a zero-effect baseline with an
+explicit narrative note. Unidentified empty-description events remain unsupported, not forced to zero.
+Verified local IL supports FragrantMushroom, Orrery, GnarledHammer, Kifuda, PunchDagger and RoyalStamp.
+Costs, counts, target eligibility, optional selection and random physical-card multiplicity are included.
+Deep reward trees now complete a first whole outcome within the original option deadline before dividing
+remaining time. Incomplete mean/max branches remain explicitly partial; missing values are not filled with zero.
+GoldenCompass random Act 2 map regeneration is still unsupported and now has a specific explanation.
+
+Validation:
+171 Python tests passed, including contextual visibility, full fusion flow, 6 relics and a deterministic
+deep-deadline regression. C# action mapping and 54 geometry assertions passed. Final build: 0 warnings/errors.
+All six local models passed new discard visibility, fusion entrance/popup, pickup and narrative checks
+and prior regressions without mutating input observations or original AI history. Orrery's complete five-
+reward model check uses a reduced public pool; a separate normal-pool timing test verifies honest partial output.
+Model log: tests/smoke-v0.2.10.log. These checks do not measure real-play win-rate accuracy.
+
+Installation:
+Installed and hash-verified all 16 production files in mods/SpireChoiceDelta.
+Backup: backups/SpireChoiceDelta-20261205-230958-598. No game actions, restart or save changes performed.
+Release ZIP: dist/SpireChoiceDelta-v0.2.10.zip; 16 unique entries match stage and production source.
+SHA256: B3872094EFC009D1AC5A71D19C62DDED1B1CC6D7668020DF52277AA5D95D1403.
+
+Previous 0.2.9 validation:
+
+Observed failures and fixes:
+The active log was still Initialized/engine 0.2.7 at inspection. CursedPearl mutable-model exceptions
+in PublicPreviews.Add aborted later target metadata, explaining missing upgrade previews. Canonical
+and initialized mutable relics now use separate detached cloning paths; individual template failures
+are isolated. Actual EventOptionInfo.Relic preserves TouchOfOrobas's initialized replacement IDs.
+DollysMirror compares one-card clones, excluding Quest cards, preserving upgrades/enchantments, and
+including supported acquisition hooks plus shop payment. Original deck copies are not removed.
+FurCoat chooses up to Combats eligible Monster/Elite nodes without replacement, excluding existing
+FurCoat quests. Public coordinate metadata is read without RNG; uniform subsets are enumerated or
+sampled locally. Copies get the actual OBS Quest flag. No game map or RNG is changed. Existing quest
+flags are preserved. The original OBS cannot distinguish quest sources; no extra route counts are required.
+Default random card-transform selection now averages each target's public transformation pool. Pending
+selections and confirmation are included; incomplete required selections explicitly remain partial.
+BloodPotion/FruitJuice consume the actual bottle and apply verified outside-combat heal/max-HP effects.
+FutureOfPotions pays the exact potion slot before a filtered, upgraded card reward expectation; each
+random offered set uses its best allowed choice. StoneOfAllTime pays the displayed potion and grants
+the published max HP without incorrectly applying drinking effects. Public metadata keys use option.Index.
+
+Checks:
+154 Python tests passed. Six installed character models passed new mirror/map, selected-transform,
+potion-use/payment scenarios and previous regressions, including random-potion fixed bonuses.
+Original public source observations and original AI history stayed unchanged. Log: tests/smoke-v0.2.9.log.
+C# policy/preview mapping checks passed. tests/public_previews verifies detached canonical and mutable
+clones against actual CursedPearl, DollysMirror and TouchOfOrobas game types and retains initialized state.
+Final build: 0 warnings, 0 errors. No post-restart live UI or real-play accuracy validation is claimed.
+Unrevealed chests, some event chains (including strike/defend fusion), preceding fights and unknown
+effects remain unsupported; incomplete outcomes are not silently replaced by zero estimates.
+
+Installation:
+Installed and verified all 16 production files in mods/SpireChoiceDelta.
+Backup: backups/SpireChoiceDelta-20261205-224205-620.
+Restart the game to load both the 0.2.9 DLL and worker. No game action or restart was performed.
+Release ZIP: dist/SpireChoiceDelta-v0.2.9.zip; 16 unique entries match stage and production source.
+SHA256: A32E5756DBE49323C7597B31200DD2D8DC81D9C1C6C8AC478ECEAAD16FF684A9.
+
+Previous 0.2.8 validation:
+
+Current random potion rule:
+At least one free slot: a single random potion adds 1 percentage point; a batch of two or more
+adds 1.5 percentage points total, including when only one slot is free. Full capacity adds zero.
+These are user-selected fixed estimates, not empirical win statistics or relative percent increases.
+Supported non-potion effects and costs still use the model. Capacity increases apply before the grant;
+earlier random grants reserve slots within their branch so subsequent grants cannot reuse the same space.
+Known potion acquisition/replacement, current inventory, and original AI behavior are unchanged.
+Random potion identities are never fabricated in model observations. Raw model cache entries exclude
+the fixed bonus. Choice maxima and probability averages include each branch's adjusted result.
+Win probability is capped at 100%; details distinguish nominal bonus and the amount actually applied.
+
+Checks for 0.2.8:
+134 Python tests passed, including single/multiple/full capacity, one-slot multi-bottle batches,
+capacity-expanding relics, chained grants, branch isolation, weighted means, adjusted choice maxima,
+the 100% cap, TinyMailbox rest, Cauldron public/fallback paths, and raw model cache independence.
+C# policy/preview row mapping, appended replacement previews, duplicate labels and rounding checks passed.
+All six installed models passed the new single/multiple/full-capacity estimates, event payment and
+TinyMailbox full/free slot checks, plus prior card, rest, ancient, duplication and replacement regressions.
+Constructed public inputs and original model history remain unchanged. Log: tests/smoke-v0.2.8.log.
+Final build: 0 warnings, 0 errors. This does not verify real-play prediction accuracy or the post-restart UI.
+
+Installation:
+Installed and hash-verified all 16 staged files in mods/SpireChoiceDelta.
+Backup: backups/SpireChoiceDelta-20261205-222334-150.
+The loaded old DLL was preserved in that backup; restart the game to load 0.2.8.
+No game action or restart was performed. Original SpireAdvisor DLL unchanged.
+Release ZIP: dist/SpireChoiceDelta-v0.2.8.zip; 16 unique entries byte-identical to stage and production source.
+SHA256: 9D9D53FB5559D52C38A8CE2E02B1CF624696B67D059314C59CD9B167E5CBFBA8.
+
+Previous 0.2.7 validation (its random-potion exclusion rule is superseded above):
+
+User-selected rules:
+Unrevealed random potion benefits are excluded for now. Already held and specifically revealed potions
+remain part of model inputs. No empirical statistical correction has been added yet.
+TinyMailbox rest keeps the actual heal and supported non-potion hooks; random potion generation is
+skipped and explicitly labeled. LostCoffer, PhialHolster, AlchemicalCoffer, Cauldron and random event
+potion rewards preserve their other effects and costs. Multiplayer-specific effects are out of scope.
+
+Deck duplication:
+Verified Reflections.Shatter IL: clone each original deck card, add it with clonedBy=null, then add BadLuck.
+Public previews clone current cards and apply verified egg modifiers without performing game actions.
+Projection copies exactly the original card counts, preserves upgrades/enchantments, applies supported
+acquisition hooks, and adds BAD_LUCK. New copies are not recursively duplicated.
+Incomplete clone previews yield an explanation rather than an incomplete deck presented as complete.
+
+Specific potion replacement:
+If capacity is full, evaluate the state after discarding each held potion and select the highest pwin
+before considering the new potion. Then acquire the concrete new potion into that intermediate state.
+Discard delta + acquire delta = replacement net delta. Shop payment is a separate component; all three
+components sum to the net change from the unchanged comparison baseline. No over-capacity state is scored.
+Details show the original slot to discard and the two components. Acquisition with space does not discard.
+The original advisor omits full-slot shop/reward actions. A detached preview adds eligible public potion
+actions after existing actions, retaining original action IDs, inventory, advisor requests and policy rows.
+Only explicit replacement metadata bypasses the full-slot Locked flag. Cost/availability/procure eligibility
+is checked before adding a preview. The overlay resolves the added action to the existing visible item.
+No discard, purchase, reward selection, model replacement or game RNG operation is executed.
+
+Checks for 0.2.7:
+123 Python tests passed. Coverage includes exact duplication, egg previews, acquisition hooks, immutable
+input frames/metadata, random-potion exclusion, full-slot TinyMailbox healing, replacement sequencing,
+shop prices, locked-action metadata, and no-discard behavior with available capacity.
+The replacement test uses a non-additive scorer where choosing by final synergy would discard a different
+potion, ensuring the requested discard-first rule and intermediate-state telescoping identity are enforced.
+C# row mapping tests include an appended replacement preview without an original policy probability.
+Final build: 0 warnings, 0 errors. All six installed models passed new duplication, reward/shop replacement,
+and TinyMailbox scenarios plus prior regressions. Original model history/cycle/cache stayed unchanged.
+Log: tests/smoke-v0.2.7.log. These are constructed observations, not real-play accuracy calibration.
+No post-restart live duplication or full-slot replacement page verification is claimed.
+
+Installation:
+Installed and hash-verified all 16 staged files in mods/SpireChoiceDelta.
+Backup: backups/SpireChoiceDelta-20261205-214428-147.
+Original SpireAdvisor and SpireAdvisorCoop DLL hashes remain unchanged.
+Restart/start the game to load 0.2.7. The game was not operated during this update.
+Release ZIP: dist/SpireChoiceDelta-v0.2.7.zip; 16 unique entries byte-identical to stage.
+SHA256: 8DE7EF7228E8EBE0EB98725009973438449334DA2D3B523837F51D490997C917.
+
+Previous 0.2.6 validation:
+
+New ancient, event and reward previews:
+Inspected installed v0.114.0 IL, public catalog and original OBS encoder. New recipes cover
+fixed card gifts, selected card changes, public-pool random relics/potions/cards, random upgrades,
+transformations and multi-stage card rewards. Event parsing preserves every supported clause;
+unknown costs/effects abort the option instead of silently evaluating a free reward.
+Public templates use temporary clones with cleanup and pure eligibility/catalog queries.
+No game RNG, hidden relic bag, reward Populate/Reroll, Obtain callbacks or gameplay commands are called.
+
+Probability rules:
+Normal relics use 0.50/0.33/0.17, PotionFactory uses 0.65/0.25/0.10, with uniform candidates per rarity.
+EndlessConveyor condiment, DollRoom and TrashHeap use their actual uniform dedicated pools.
+Card rarity fallback moves upward with wrapping; eligible reward upgrade odds use act and ascension.
+No hidden card-rarity pity counter or bag depletion is read or modeled.
+Chance then choice uses a maximum within each revealed candidate set; chosen transformation targets
+are compared by expected transformed outcomes. Duplicate physical cards retain their multiplicity.
+Small distributions are enumerated; large combinations use reproducible local probability sampling.
+Incomplete results are explicitly partial conditional estimates, never padded with zero values.
+SeaGlass subset search remains partial. Sampled maxima retain statistical estimation error.
+
+Card reward entrance:
+Reads CardReward.Cards only when IsPopulated, without opening the reward or generating cards.
+Compares the actual generated cards and includes skip only when CanSkip is true.
+Mandatory event grid rewards cannot invent a skip option. Generic card reward modifiers outside
+verified egg effects remain a limit of newly sampled hypothetical offers; already generated reward
+previews use their actual cards. Single incompatible template failures retain other templates and
+keep the missing candidate in probability accounting.
+
+Checks for 0.2.6:
+114 Python tests passed. Added fixed gift/count, weighted chance, missing probability, choice/chance
+order, deterministic local sampling, special event pool/cost, mandatory card choice, upgrade odds,
+Pandora Strike/Defend filtering, and downgrade/re-upgrade enchantment regression cases.
+Standalone C# action-ID comparison tests passed. Final Release build: 0 warnings, 0 errors.
+All six installed models passed added ancient/event/card reward entrance scenarios and retained
+card/rest/pet/Dig/parser/hash/STDIO/TCP regressions. Source frames and original AI history/cycle/cache
+were unchanged. Final model log: tests/smoke-v0.2.6-final.log.
+Fixtures are constructed public observations; not every ancient/event and catalog candidate is
+covered by model tests. These checks do not establish real-play win-rate calibration.
+Precombat fights, incomplete item payments, delayed rewards, unknown chains and full-potion-inventory
+replacement searches remain unsupported or partial with a stated reason.
+
+Installation:
+Installed and hash-verified 16 files in the independent mods/SpireChoiceDelta directory.
+Backup: backups/SpireChoiceDelta-20261205-212017-349.
+The mapped old DLL was preserved in the backup; the running game was not stopped.
+The game must restart to load the new DLL. No live post-restart 0.2.6 UI check is claimed.
+Original SpireAdvisor and SpireAdvisorCoop DLLs remain unchanged.
+Release ZIP: dist/SpireChoiceDelta-v0.2.6.zip, 16 unique entries verified byte-identical to stage.
+SHA256: 68E871DDB8FD624F63D57B75774670CEFF0B1E870112A963E8F96BC86F894290.
+
+Previous 0.2.5 validation:
+
+New rest previews:
+Inspected installed game IL for Hatch/Evolve, Byrdpip/Byrdine acquisition, TransformTo/Transform,
+RelicCmd.Replace, RelicFactory.RollRarity, public relic pool eligibility and WarPaint/Whetstone pickup.
+Hatch transforms every ByrdonisEgg into a fresh ByrdSwoop and obtains Byrdpip (counter 0).
+Evolve replaces Byrdpip in its existing slot with Byrdine and transforms all ByrdSwoops into GodByrds,
+preserving upgrade state. Temporary preview cards include verified egg modifiers and are removed by
+the original encoder. Detached relics only assign Owner to encode public counters; no Obtain callback,
+game RNG, hidden bag reads or gameplay commands are invoked.
+
+Dig uses unlocked/allowed public shared+character relic candidates excluding owned IDs, with
+Common/Uncommon/Rare probability 0.50/0.33/0.17 and uniform weights within each rarity.
+WarPaint/Whetstone outcomes use combinations weighted by physical card multiplicity without replacement.
+Unknown effects or timeouts yield an explicitly partial conditional mean plus probability coverage;
+missing mass is never substituted with zero. Hidden bag depletion is not modeled.
+Visible labels omit the old target prefix and approximation symbol; Dig says average.
+Mend remains unsupported. No live post-restart Hatch/Evolve/Dig UI verification is claimed.
+
+0.2.5 checks:
+93 Python logic tests passed, including complete pet transforms, upgrade/egg hooks, duplicate cards,
+other-player relics, source immutability, weighted means, missing probability mass and timeouts.
+Standalone C# action-ID comparison checks passed. Build: 0 warnings, 0 errors.
+All six installed models passed four pet cases and the probability-weighted Dig equality test.
+SILENT Dig covered a fabricated full 93-relic public catalog pool with 94 outcome branches,
+100% probability coverage and 5141 ms assessment time on this test run.
+Source frames/metadata and original engine history/cycle/cache were unchanged.
+Prior card, ancient, rest, enchant, parser/hash and DEFECT STDIO/TCP roundtrip regressions passed.
+Model output: tests/smoke-v0.2.5.log. These are constructed public observations, not real-play calibration.
+
+Installation:
+Installed and hash-verified all 13 staged files in mods/SpireChoiceDelta.
+Backup: backups/SpireChoiceDelta-20261205-202854-857.
+SpireAdvisor and SpireAdvisorCoop DLL SHA256 values stayed unchanged.
+No running SlayTheSpire2 or private worker process was found at installation; next game launch loads the update.
+Release ZIP: dist/SpireChoiceDelta-v0.2.5.zip, 13 unique entries verified byte-identical to stage.
+SHA256: 39A3F5F02032AB6C90D67C80F3E515104AAC5EA828B44BA3299A861D27247879.
+
+Previous 0.2.4 validation:
+
+New deterministic effect coverage:
+Inspected installed v0.114.0 game IL, public catalog and original OBS encoder.
+Added actual/fake Mango, Pear, Strawberry, BigMushroom, waffles, OldCoin and PotionBelt effects.
+Added deterministic BingBong/LuckyFysh/BookOfFiveRings/DragonFruit/MawBank/TungstenRod/StoneHumidifier interactions.
+Excluded combat-only/room-entry/enchantment-passive prose from unrelated acquisition and rest guards.
+Added Kindle, Lift, Clone, Cook best-removal combinations and Wuppy Restore.
+Kindle restores Normal relic status as well as its counter; Restore synchronizes HP variables, counter and status.
+Cook eligibility follows CardModel.IsRemovable and OBS's Unremovable keyword bit.
+DollysMirror and rest Clone pass clonedBy=null in game IL, so BingBong does trigger.
+Rest Heal amount already includes RegalPillow; do not add it again.
+Added potion discard, Gold reward, more fixed event text and per-option inference time budgets.
+Inspected nine event families' enchant selection calls and filters. Added option-specific parent previews using
+the displayed EnchantmentModel, shown amount, CanEnchant and SelfHelpBook's additional card-type filter.
+The original encoder creates/removes temporary card clones; no event callbacks or gameplay commands are invoked.
+Multi-card enchant combinations include the public payment once. Parent/child max equality passed all six models.
+
+Live 0.2.4 engine verification (existing game, old UI DLL still loaded):
+19:51:55 engine 0.2.4; CardReward 4/4, Reward 3/3, Map 4/4 all numeric.
+19:52:01-06 CardSelect/9 (enchantment) 5/5 numeric.
+19:53:41 Rest 5/5 numeric; 19:53:49 Rest 3/3 numeric after a choice.
+Game and original AI were not restarted. Only verified private helper PID 27524 was stopped to reload scripts.
+The 12 staged files were installed and hash-verified; original SpireAdvisor DLL unchanged.
+Pre-update backup: backups/SpireChoiceDelta-20261205-194955.
+UI distinction and parent enchant preview require the next game start; no live post-restart claim is made here.
+
+Recommendation/value distinction:
+Upstream infer.py derives actions from action logits/softmax and pwin from a separate sigmoid output.
+Preview scores use post-option public observations with the same normalized baseline; ordering need not match policy.
+Original replies are policy-sorted; ScoreComparison joins by action row ID, never list position or translated label.
+Tests cover reordered replies, duplicate labels, banned/unknown rows, disagreements and rounding ties.
+UI reserves gold for original AI recommendation and cyan for highest evaluated static win-rate estimate.
+This UI DLL update needs a game restart to load into an existing game process.
+
+Checks for 0.2.4:
+80 Python logic tests and standalone C# row-mapping checks passed.
+All six installed models passed the eight new pickup/rest scenarios, plus previous ancients, upgrade and parser checks.
+SILENT additionally passed both snake-ring and Toxic/Molten egg card-reward regressions.
+DEFECT STDIO/TCP worker roundtrip passed. Original engine history/cycle/cache stayed byte-identical throughout peek tests.
+Model output log: tests/smoke-v0.2.4.log (fabricated public observations, not actual playthroughs).
+Hatch/Evolve pet transformations and multiplayer Mend remain unsupported with explicit reasons.
+Unrevealed random Dig/reward outcomes are not invented. Static pwin estimates are not calibrated real action values.
+
+Previous 0.2.3 validation:
+
+Live card selection:
+The floor 19 SILENT reward (ANTICIPATE+, BLADE_DANCE+, POISONED_STAB+) was blocked by TOXIC_EGG in 0.2.2.
+Inspected installed game IL: FrozenEgg/ToxicEgg check card type and IsUpgradable; MoltenEgg also checks CurrentUpgradeLevel < 1.
+0.2.3 checks card type, current upgrade level and max_upgrade_level, accepting fully upgraded and unaffected cards without double upgrading.
+Installed 10 hash-verified files, preserving byte-identical loaded UI DLL. Only private helper PID 26368 restarted.
+Re-selected the already active Auto mode to re-query; no game choice was taken. Same-checkpoint model selection does not reload or clear game history.
+Actual UI verified after refresh: three card badges show -0.2, 0.0, -0.2 percentage points, and Skip shows 0.0.
+Live log 19:12:05: engine 0.2.3; Preview CardReward/0 numeric=4/4.
+Original SpireAdvisor DLL unchanged. Settings closed after verification.
+
+Ancients/events:
+Fixed RELIC_OPTION incorrectly requiring ordinary event localization and fixed six-column REFS indexing/ownership.
+Added deterministic public gift, gold, max-HP, upgrade/removal effects; multi-target combinations capped at 512 and labelled partial when incomplete.
+Inspected NeowsTorment/SilkenTress/PumpkinCandle pickup IL. PumpkinCandle correctly initializes its public counter to 5.
+has_upon_pickup_effect is not a reliable absence-of-effects flag; random/unknown effects are not silently treated as passive.
+ScrollBoxes parent displays pending reveal; after its random bundles are generated, all cards in each bundle are compared.
+
+Checks:
+48 logic tests passed. Build: 0 warnings, 0 errors.
+0.2.2: all six installed role models accepted five ancient options with finite pwin/delta values.
+0.2.3: SILENT rechecked ancients, snake ring and current upgraded reward IDs with Toxic/Molten Egg; all numeric.
+Peek regression tests preserved original engine history/cycle/cache.
+Parser/hash checks, no-map boundary, nested best-upgrade equals individual maximum, and STDIO/TCP roundtrip passed.
+
+Limits:
+Ancient changes have protocol/model coverage; no post-fix live ancient page has been visited during this verification.
+Static counterfactual values remain experimental and have not been calibrated against complete runs.
+Unsupported acquisition chains and random effects still show an explanation instead of an invented value.
+
+0.2.24 installation verification - 2026-12-06:
+Installed and hash-verified all 20 package files. Backup: backups/SpireChoiceDelta-20261206-145152-945.
+SpireAdvisor.dll, SpireAdvisorCoop.dll and SpireChoiceDelta.config.json remain byte-identical.
+Existing config retains sampling_count=16 and F3 / Shift+F3 / F11. No running game was restarted.

@@ -1,0 +1,12 @@
+{
+  "id": "SpireChoiceDelta",
+  "name": "局外选择胜率预览 / SpireChoiceDelta",
+  "author": "Local",
+  "description": "独立 SpireAdvisor 附加模组：可切换胜率变化或选择后胜率，并显示抽样、平均等计算方式。在游戏模组配置中调整显示方式、抽样数量与快捷键；默认 F3 显隐、Shift+F3 详情、F11 设置。",
+  "version": "0.2.24",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [{"id": "SpireAdvisor", "min_version": "1.7.3"}],
+  "affects_gameplay": false,
+  "min_game_version": "0.114.0"
+}

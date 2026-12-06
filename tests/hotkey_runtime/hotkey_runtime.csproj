@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GameDir>C:\software\Steam\steamapps\common\Slay the Spire 2</GameDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\HotkeyRuntime.cs" Link="HotkeyRuntime.cs" />
+    <Compile Include="..\..\src\HotkeyBinding.cs" Link="HotkeyBinding.cs" />
+    <Compile Include="..\..\src\SamplingConfig.cs" Link="SamplingConfig.cs" />
+    <Compile Include="..\..\src\WinRateDisplay.cs" Link="WinRateDisplay.cs" />
+    <Reference Include="GodotSharp"><HintPath>$(GameDir)\data_sts2_windows_x86_64\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="sts2"><HintPath>$(GameDir)\data_sts2_windows_x86_64\sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameDir)\data_sts2_windows_x86_64\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SpireAdvisor"><HintPath>$(GameDir)\mods\SpireAdvisor\SpireAdvisor.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

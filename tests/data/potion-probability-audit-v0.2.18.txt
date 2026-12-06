@@ -1,0 +1,89 @@
+Random-potion probability audit, installed game 0.114.0, 2026-12-06
+
+Scope and method
+Read-only IL inspection of the installed sts2.dll and isolated-process catalog enumeration.
+No live game objects, save files, hidden RNG state, generation methods, or RNG calls were used.
+The accompanying potion-distribution-v0.2.18.json enumerates the base-game full-unlock pools,
+not the live run. Runtime evaluation must use PotionFactory.GetPotionOptions(player).
+
+Standard factory
+PotionFactory.CreateRandomPotions materializes options, then for each requested bottle:
+  NextFloat(1) <= 0.10 => Rare; <= 0.35 => Uncommon; otherwise Common.
+  Rng.NextItem selects uniformly among remaining options of the rolled rarity.
+  Remove(selected) removes that potion from this batch's candidate list.
+Thus first-draw rarity mass is Common 65%, Uncommon 25%, Rare 10%, and a particular
+potion's probability is rarity mass / current eligible count of that rarity.
+One CreateRandomPotionsOutOfCombat(count=N) batch is WITHOUT replacement. Separate single-
+bottle calls have independent candidate lists and can repeat a potion. No rarity-upgrade,
+pity counter, ascension adjustment or global rarity-modification hook appears in this factory.
+NextItem(empty) returns default/null; the factory does not redistribute missing rarity mass.
+
+Eligibility
+GetPotionOptions concatenates the player's Character.PotionPool.GetUnlockedPotions and
+SharedPotionPool.GetUnlockedPotions. Character pools require their Character4Epoch; the shared
+pool removes the Potion1Epoch and Potion2Epoch groups when not revealed. Shared AllPotions
+also includes applicable mod additions. Event-only potions are not added to this random pool.
+Out-of-combat generation accepts optional exclusions; the audited reward sources below pass null.
+Combat generation additionally filters CanBeGeneratedInCombat and is outside this addon's scope.
+All six original fully unlocked characters have 48 candidates: 16 of each rarity. Therefore each
+Common is 4.0625%, Uncommon 1.5625%, Rare 0.625% on a standard first draw; uniform events are
+1/48 (approximately 2.083333%) each. These denominators are not fixed for a modded/unlocked run.
+
+Delivery and replacement rules
+PotionReward.Populate calls CreateRandomPotionOutOfCombat(player, rng, exclusions=null).
+Each PotionReward therefore rolls independently WITH replacement. Rewards are optional and may
+be selected in any order. PotionReward.OnSelect returns false on NoSlots, retaining the reward;
+players may subsequently discard a held bottle. The user's separate full-bar=zero policy is a
+preview convention and is not a statement that rewards disappear in the game.
+PotionCmd.TryToProcure checks Hook.ShouldProcurePotion before AddPotionInternal. Standard direct
+procurement has no automatic replacement. The only base-game ShouldProcurePotion override is
+Sozu; it blocks its owner's procurement, independent of the potion instance. Canonical potion
+templates are safe for this read-only hook. A future projected Sozu must also be considered.
+
+Audited sources
+CAULDRON: N independent PotionRewards, standard rarity weights, optional, duplicates allowed.
+TINY_MAILBOX rest: 2 independent PotionRewards, standard weights, optional, duplicates allowed.
+LOST_COFFER: 1 PotionReward plus card reward, standard weights, optional.
+PHIAL_HOLSTER: add PotionSlots, batch-generate Potions WITHOUT replacement, direct procurement
+  into first available slots (slotIndex=-1), no reward selection UI.
+ALCHEMICAL_COFFER: record original slot count, add PotionSlots, batch-generate that many potions
+  WITHOUT replacement, direct procurement specifically into originalSlotCount+i.
+POTION_BELT: only adds slots; it does not generate any potions.
+
+Events (exact option keys)
+The following select UNIFORMLY over the current full eligible potion pool, bypassing rarity odds,
+then create a PotionReward from the result:
+  ENDLESS_CONVEYOR.pages.ALL.options.SUSPICIOUS_CONDIMENT
+  THE_LEGENDS_WERE_TRUE.pages.INITIAL.options.SLOWLY_FIND_AN_EXIT
+  WELLSPRING.pages.INITIAL.options.BOTTLE
+  WUPPY_IN_TROUBLE.pages.INITIAL.options.IGNORE
+  BATTLEWORN_DUMMY.pages.INITIAL.options.SETTING_1 (reward after fighting the dummy)
+POTION_COURIER.pages.INITIAL.options.RANSACK filters PotionRarity.Uncommon, then chooses uniformly.
+WAR_HISTORIAN_REPY.pages.INITIAL.options.UNLOCK_CHEST creates 2 standard PotionRewards and 2 relic
+  rewards; potions are independent with replacement, optional.
+WHISPERING_HOLLOW.pages.INITIAL.options.GOLD creates 2 standard PotionRewards, independently with
+  replacement, optional.
+PUNCH_OFF's fight rewards contain one standard PotionReward (post-combat).
+POTION_COURIER.GRAB_POTIONS gives fixed Foul Potions; DROWNING_BEACON.BOTTLE gives fixed Glowwater.
+STONE_OF_ALL_TIME's DrinkRandomPotion placeholder is a publicly selected payment, not a grant.
+This list covers every random-potion grant description in the inspected event localization.
+
+Related paths outside this current grant scope
+EntropicBrew and DelicateFrond loop independent standard single-bottle generation until open slots
+are filled, with direct procurement and possible duplicates. Merchant initial inventory is a
+single no-replacement batch; restocking generates a single bottle with explicit shop exclusions.
+CrystalSpherePotion.ToReward filters its specified rarity and samples uniformly within it.
+PotionRewardOdds determines WHETHER a combat reward drops a potion, separately from its type;
+do not multiply that drop chance into effects which explicitly guarantee one or more bottles.
+
+Evidence artifacts under .tools/inspect
+potion-weighted-v0218.txt: factory IL; CreateRandomPotions thresholds at 0026/002F, selection 0060,
+  removal 0072; GetPotionOptions concatenation.
+potion-sources-v0218.txt: Rng.NextItem, Cauldron, LostCoffer, PotionBelt, TinyMailbox, AddPotionInternal.
+potion-reward-weighted-v0218.txt: PotionReward, AlchemicalCoffer, PhialHolster, Sozu, procurement hook.
+potion-unlocks-v0218.txt: exact pool overrides and epoch filters.
+potion-callers-v0218.txt: assembly-wide constructor/factory call-site inventory.
+potion-event-detail-v0218.txt, potion-events-other-v0218.txt, potion-event-options-v0218.txt:
+  event-specific uniform choices, rarity restriction and exact option keys.
+potion-edge-v0218.txt: EntropicBrew and DelicateFrond loops.
+Tool source: .tools/potion-audit/Program.cs (--export performs isolated full-pool enumeration).
