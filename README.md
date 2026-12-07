@@ -6,6 +6,12 @@ SpireChoiceDelta 是 [SpireAdvisor](https://github.com/YuuLuo/spire-advisor) 的
 
 当前版本：**0.2.24**。
 
+## AI 创建声明
+
+本附加模组（SpireChoiceDelta）由 **AI（OpenAI Codex）** 根据发布者提出的需求创建和迭代，代码与说明主要由 AI 生成。创意工坊封面由 AI 生成，预览图库使用发布者提供的游戏实机截图。
+
+本声明针对 SpireChoiceDelta 附加项目；上游 SpireAdvisor、SpireNet 的来源与许可见文末及 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
+
 ## 功能
 
 - 比较选牌、商店、火堆、路线及已支持事件的局外选择。
