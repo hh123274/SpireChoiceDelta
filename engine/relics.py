@@ -8,10 +8,11 @@ import re
 
 
 def relic_effects(frame,index,k):
-    from choices import Unsupported
+    from choices import PAELS_TOOTH_NOTE, Unsupported
     from events import option_items
     relic=frame.tables[6][index]
     name=k.name('relic',relic[3])
+    if name=='PAELS_TOOTH':raise Unsupported(PAELS_TOOTH_NOTE)
     meta=k.relic_meta(relic[3])
     if relic[3]<=1 or not meta: raise Unsupported('未知遗物')
     if meta.get('adds_pet') or meta.get('spawns_pets'):

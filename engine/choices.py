@@ -12,6 +12,7 @@ from pathlib import Path
 from frame import Frame, Projection
 
 ENGINE_VERSION = '0.2.24'
+PAELS_TOOTH_NOTE = '佩尔之牙暂存所选的牌，每场战斗后随机升级并归还一张。暂不估算胜率。'
 
 
 class Unsupported(ValueError):
@@ -160,6 +161,18 @@ def use_known_potion(p,index,k):
         if held=='BELT_BUCKLE':p.relic_states[relic]=(k.vocab['enum:RelicStatus']['entries'].index('Normal'),f.tables[6][relic][6])
 
 
+def _paels_tooth_selection(frame, k, meta):
+    # Some adapters omit the source. Ownership alone would also match a
+    # later shop removal, so require the exact five-card prompt as well.
+    source = meta.get('selection_source')
+    if source:
+        return source == 'PAELS_TOOTH'
+    return frame.glob[27:29] == [5, 5] and any(
+        r[0] == frame.seat and r[1] == 1 and k.name('relic', r[3]) == 'PAELS_TOOTH'
+        for r in frame.tables[6]
+    )
+
+
 def project_choice(frame: Frame, action_index: int, k: Knowledge, meta=None):
     meta = meta or {}
     p = Projection(frame)
@@ -216,6 +229,8 @@ def project_choice(frame: Frame, action_index: int, k: Knowledge, meta=None):
         from rest import apply_rest
         note=apply_rest(p,rest,k.printed_vars(frame,index),k)
     elif kind == 3 and verb in (7,8):
+        if sub==10 and _paels_tooth_selection(frame,k,meta):
+            raise Unsupported(PAELS_TOOTH_NOTE)
         selected=[i for i,c in enumerate(frame.tables[1]) if c[0]==7 for _ in range(max(0,c[24]))]
         if verb==7:
             if table!=1: raise Unsupported('没有对应卡牌')

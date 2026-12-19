@@ -16,7 +16,7 @@ def knowledge():
     k=object.__new__(Knowledge)
     relics=['VERY_HOT_COCOA','TOASTY_MITTENS','PUMPKIN_CANDLE','SILKEN_TRESS',
             'NEOWS_TORMENT','SCROLL_BOXES','PRECISE_SCISSORS','PRECARIOUS_SHEARS',
-            'NUTRITIOUS_OYSTER','POMANDER','NEOWS_SACRIFICE']
+            'NUTRITIOUS_OYSTER','POMANDER','NEOWS_SACRIFICE','PAELS_TOOTH']
     k.vocab={cat:{'entries':['<PAD>','<UNK>']+names} for cat,names in {
         'relic':relics,'card':['NEOWS_FURY','GUILTY'],'potion':['AMBERGRIS'],
         'event_option_key':['RELIC_OPTION','TEST'],'var_name':['Cards','Damage','MaxHp']}.items()}
@@ -29,6 +29,7 @@ def knowledge():
         ('PRECISE_SCISSORS',True,'Upon pickup, remove {Cards} cards from your Deck.',{'Cards':1}),
         ('PRECARIOUS_SHEARS',True,'Upon pickup, remove {Cards} cards and lose {Damage} HP.',{'Cards':2,'Damage':16}),
         ('NUTRITIOUS_OYSTER',True,'Upon pickup, raise your Max HP by {MaxHp}.',{'MaxHp':11}),
+        ('PAELS_TOOTH',True,'Upon pickup, remove {Cards} cards. Return one upgraded after each combat.',{'Cards':5}),
         ('POMANDER',False,'Upon pickup, Upgrade a card.',{'Cards':1}),
         ('NEOWS_SACRIFICE',True,'Upon pickup, procure Ambergris and add Guilty to your Deck.',{}),
     ):
@@ -135,6 +136,49 @@ class AncientTests(unittest.TestCase):
         self.assertEqual(1,len(candidates));out=candidates[0].frame
         self.assertEqual(0,out.tables[0][0][18]);self.assertEqual(24,out.tables[0][0][5])
         self.assertEqual(1,len(out.tables[6]));self.assertEqual('first + second',candidates[0].target)
+
+    def test_paels_tooth_offer_does_not_score_permanent_removal(self):
+        k=knowledge();f=ancient_frame(k,['PAELS_TOOTH','SILKEN_TRESS'])
+        f.tables[1][0][3]=f.tables[0][0][18]=6
+        for meta in ({'public':{'pools':{}}},{}):
+            with self.subTest(meta=meta):
+                tooth,other=assess(request(f,['tooth','tress'],meta),Scorer(),k)['rows']
+                self.assertIsNone(tooth['pwin'],tooth)
+                self.assertIsNone(tooth['delta_pp'])
+                self.assertIn('佩尔之牙',tooth['note'])
+                self.assertIsNotNone(other['pwin'],other)
+
+    def test_paels_tooth_selection_and_confirmation(self):
+        k=knowledge();_,f=parent_and_child(sub=10)
+        tooth=k.vocab['relic']['entries'].index('PAELS_TOOTH')
+        # Five identical copies share one deck row and one selection row.
+        f.tables[1][0][3]=f.tables[1][2][3]=5
+        f.tables[0][0][18]=6
+        for picked in range(6):
+            f.glob[27:30]=[5,5,picked]
+            f.tables[1][2][24]=picked
+            f.tables[15]=[[7,0,1,2,-1,0,0]] if picked<5 else [[8,0,-1,-1,-1,0,0]]
+            for source in ('PAELS_TOOTH',''):
+                with self.subTest(picked=picked,source=source):
+                    f.tables[6]=[] if source else [[0,1,0,tooth,0,0,0,-1,0]]
+                    row=assess(request(f,['pick'],{'selection_source':source}),Scorer(),k)['rows'][0]
+                    self.assertIsNone(row['pwin'],row)
+                    self.assertIsNone(row['delta_pp'])
+                    self.assertIn('佩尔之牙',row['note'])
+
+    def test_paels_tooth_does_not_disable_other_removals(self):
+        k=knowledge();_,f=parent_and_child(sub=10)
+        tooth=k.vocab['relic']['entries'].index('PAELS_TOOTH')
+        f.tables[6]=[[0,1,0,tooth,0,0,0,-1,0]]
+        f.tables[1][0][3]=f.tables[1][2][3]=5
+        f.tables[0][0][18]=6
+        for count,source in ((1,''),(2,''),(5,'OTHER_SOURCE')):
+            f.glob[27:30]=[count,count,0]
+            out,_=project_choice(f,0,k,{'selection_source':source})
+            self.assertEqual(5,out.tables[0][0][18])
+        f.tables[6]=[]
+        out,_=project_choice(f,0,k)
+        self.assertEqual(5,out.tables[0][0][18])
 
     def test_ancient_upgrade_parent_equals_best_individual(self):
         k=knowledge();f=ancient_frame(k,['POMANDER']);_,child=parent_and_child(6)

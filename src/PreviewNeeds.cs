@@ -41,8 +41,9 @@ internal sealed class PreviewNeeds
                 case "SERE_TALON": needs.Cards.Add("WISH");break;
                 case "CURSED_PEARL": needs.Cards.Add("GREED");break;
                 case "PRESERVED_FOG": needs.Cards.Add("FOLLY");needs.Targets.Add("remove");break;
-                case "BIIIG_HUG":case "EMPTY_CAGE":case "PRECISE_SCISSORS":case "PRECARIOUS_SHEARS":case "PAELS_TOOTH":
+                case "BIIIG_HUG":case "EMPTY_CAGE":case "PRECISE_SCISSORS":case "PRECARIOUS_SHEARS":
                     needs.Targets.Add("remove");break;
+                case "PAELS_TOOTH":break; // Temporary storage has no permanent removal targets.
                 case "WAR_PAINT":case "WHETSTONE":case "SAND_CASTLE":case "POMANDER":case "YUMMY_COOKIE":case "FRAGRANT_MUSHROOM":
                     needs.Targets.Add("upgrade");needs.Targets.Add("downgrade");break;
                 case "DOLLYS_MIRROR":needs.Targets.Add("clone");break;

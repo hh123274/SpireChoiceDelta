@@ -56,7 +56,6 @@ def relic_steps(name,bank,depth=0):
     if name=='CURSED_PEARL':return start+[gift('GREED'),fixed('gold',value('Gold'))]
     if name=='PRESERVED_FOG':return start+[select('remove',value('Cards')),gift('FOLLY')]
     if name in ENCHANTS:return start+[select(name,-1 if ENCHANTS[name]==-1 else value('Cards',ENCHANTS[name]))]
-    if name=='PAELS_TOOTH':return start+[select('remove',value('Cards'))]
     if name=='PAELS_LEGION':return start # Its companion is only spawned in combat.
     if name=='NEOWS_TALISMAN':return start+[select(name,-1)]
     if name=='CLAWS':return start+[select(name,value('Cards'),minimum=0)]
