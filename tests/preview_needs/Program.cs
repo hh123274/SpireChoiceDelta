@@ -6,6 +6,8 @@ PreviewNeeds Relics(params string[] names)=>PreviewNeeds.ForRelics(names.Select(
 var basic=Relics("MANGO","POTION_BELT","OLD_COIN");
 Check(!basic.Full&&!basic.CardPools&&!basic.TransformPools&&!basic.PotionPool&&basic.Cards.Count==0&&basic.Targets.Count==0,
     "Ordinary immediate pickups must not request unrelated catalogs");
+Check(!Relics("PAELS_TOOTH").WantsTarget("remove"),"Pael's Tooth stores cards temporarily");
+Check(Relics("PAELS_TOOTH","EMPTY_CAGE").WantsTarget("remove"),"Keep removal targets for other offers");
 var compound=Relics("NEOWS_SACRIFICE","PRESERVED_FOG","BEAUTIFUL_BRACELET","DOLLYS_MIRROR");
 Check(!compound.Full&&compound.Cards.SetEquals(new[]{"GUILTY","FOLLY"})&&compound.Potions.SetEquals(new[]{"AMBERGRIS"})&&
     compound.Targets.SetEquals(new[]{"remove","BEAUTIFUL_BRACELET","clone"}),"Compound dependency union lost a future gift or selection");
